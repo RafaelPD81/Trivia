@@ -28,6 +28,7 @@ const quizState = {
   currentPage: 'welcome',
   selectedAnswerIndex: null,
   isLoading: false,
+  currentAnswers: []
 };
 
 function decodeHTMLEntities(text) {
@@ -132,6 +133,10 @@ function loadQuestions(questions) {
   quizState.isFinished = false;
   quizState.score = 0;
   quizState.selectedAnswerIndex = null;
+  quizState.currentAnswers = shuffleArray([
+    { text: quizState.questions[0].correct_answer, isCorrect: true },
+    ...quizState.questions[0].incorrect_answers.map(ans => ({ text: ans, isCorrect: false })),
+  ])
 }
 
 function answerQuestion(isCorrect) {
@@ -152,6 +157,10 @@ function nextQuestion() {
   } else {
     quizState.isAnswered = false;
     quizState.selectedAnswerIndex = null;
+    quizState.currentAnswers = shuffleArray([
+      { text: quizState.questions[quizState.currentQuestionIndex].correct_answer, isCorrect: true },
+      ...quizState.questions[quizState.currentQuestionIndex].incorrect_answers.map(ans => ({ text: ans, isCorrect: false })),
+    ])
   }
 }
 
@@ -172,17 +181,17 @@ function getCurrentQuestion() {
   return quizState.questions[quizState.currentQuestionIndex];
 }
 
-function getShuffledAnswers() {
-  const question = getCurrentQuestion();
-  if (!question) return [];
+// function getShuffledAnswers() {
+//   const question = getCurrentQuestion();
+//   if (!question) return [];
 
-  const allAnswers = [
-    { text: question.correct_answer, isCorrect: true },
-    ...question.incorrect_answers.map(ans => ({ text: ans, isCorrect: false })),
-  ];
+//   const allAnswers = [
+//     { text: question.correct_answer, isCorrect: true },
+//     ...question.incorrect_answers.map(ans => ({ text: ans, isCorrect: false })),
+//   ];
 
-  return shuffleArray(allAnswers);
-}
+//   return shuffleArray(allAnswers);
+// }
 
 function getProgressPercentage() {
   if (quizState.questions.length === 0) return 0;
@@ -305,7 +314,7 @@ function renderDifficultyPage() {
 function renderQuizPage() {
   const container = document.getElementById('app');
   const question = getCurrentQuestion();
-  const answers = getShuffledAnswers();
+  const answers = quizState.currentAnswers;
   const progressPercentage = getProgressPercentage();
 
   if (!question) {
@@ -621,4 +630,3 @@ document.addEventListener('keydown', (e) => {
     handleBack('welcome');
   }
 });
-
